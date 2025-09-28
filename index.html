@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Fun Investment Quiz for Kids</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* Quiz Container */
+        .quiz-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* Header Styles */
+        .quiz-header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .quiz-header h1 {
+            color: #4a5568;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .quiz-header h1 i {
+            color: #667eea;
+            margin-right: 10px;
+        }
+
+        .quiz-header p {
+            color: #718096;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            background: #e2e8f0;
+            height: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .progress {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        /* Score Display */
+        .score-display {
+            background: #f7fafc;
+            padding: 10px 20px;
+            border-radius: 25px;
+            display: inline-block;
+            border: 2px solid #e2e8f0;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        /* Question Card */
+        .question-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            display: none;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .question-card.active {
+            display: block;
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .question-number {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        .question-icon {
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .question-card h2 {
+            color: #2d3748;
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            color: #4a5568;
+            margin-bottom: 25px;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        /* Answer Options */
+        .answer-options {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .answer-btn {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 15px 20px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .answer-btn:hover {
+            border-color: #667eea;
+            background: #edf2f7;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .option-letter {
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .option-text {
+            color: #4a5568;
+            font-weight: 500;
+            flex: 1;
+        }
+
+        .answer-btn.correct {
+            border-color: #48bb78;
+            background: #f0fff4;
+        }
+
+        .answer-btn.correct .option-letter {
+            background: #48bb78;
+        }
+
+        .answer-btn.incorrect {
+            border-color: #f56565;
+            background: #fff5f5;
+        }
+
+        .answer-btn.incorrect .option-letter {
+            background: #f56565;
+        }
+
+        .answer-btn.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        /* Answer Explanation */
+        .answer-explanation {
+            background: linear-gradient(135deg, #f0fff4, #e6fffa);
+            border: 2px solid #48bb78;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .answer-explanation.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fall {
+            from {
+                transform: translateY(-10px) rotate(0deg);
+                opacity: 1;
+            }
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .explanation-content h3 {
+            color: #22543d;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .explanation-content h3 i {
+            color: #48bb78;
+        }
+
+        .explanation-content p {
+            color: #2d3748;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        /* Quiz Results */
+        .quiz-results {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .quiz-results.hidden {
+            display: none;
+        }
+
+        .results-content h2 {
+            color: #2d3748;
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .results-content h2 i {
+            color: #f6ad55;
+            margin-right: 10px;
+        }
+
+        .final-score {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .score-number {
+            font-size: 3rem;
+            font-weight: 700;
+            margin: 0 10px;
+        }
+
+        .score-message {
+            font-size: 1.2rem;
+            color: #4a5568;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f7fafc;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        /* Navigation */
+        .quiz-navigation {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .nav-btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .quiz-container {
+                padding: 15px;
+            }
+            
+            .quiz-header {
+                padding: 20px;
+            }
+            
+            .quiz-header h1 {
+                font-size: 2rem;
+            }
+            
+            .question-card {
+                padding: 20px;
+            }
+            
+            .question-card h2 {
+                font-size: 1.5rem;
+            }
+            
+            .question-text {
+                font-size: 1.1rem;
+            }
+            
+            .answer-btn {
+                padding: 12px 15px;
+                font-size: 0.9rem;
+            }
+            
+            .option-letter {
+                width: 25px;
+                height: 25px;
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .quiz-header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .question-icon {
+                font-size: 2.5rem;
+            }
+            
+            .answer-options {
+                gap: 10px;
+            }
+            
+            .answer-btn {
+                padding: 10px 12px;
+                gap: 10px;
+            }
+            
+            .explanation-content h3 {
+                font-size: 1.1rem;
+            }
+            
+            .explanation-content p {
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <!-- Header -->
+        <header class="quiz-header">
+            <h1><i class="fas fa-chart-line"></i> Fun Investment Quiz</h1>
+            <p>Learn about investing with 10 exciting questions! 🎯</p>
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            <div class="score-display">
+                <span>Score: <span id="current-score">0</span> / <span id="total-questions">10</span></span>
+            </div>
+        </header>
+
+        <!-- Quiz Questions -->
+        <main class="quiz-content">
+            <!-- Question 1 -->
+            <div class="question-card active" id="question-1">
+                <div class="question-number">Question 1/10</div>
+                <div class="question-icon">🌷</div>
+                <h2>Amazing Historical Fact!</h2>
+                <p class="question-text">In 17th century Netherlands, what was the price of a single tulip similar to?</p>
+                
+                <div class="answer-options">
+                    <button class="answer-btn" data-answer="A">
+                        <span class="option-letter">A)</span>
+                        <span class="option-text">One bicycle</span>
+                    </button>
+                    <button class="answer-btn" data-answer="B">
+                        <span class="option-letter">B)</span>
+                        <span class="option-text">One house</span>
+                    </button>
+                    <button class="answer-btn" data-answer="C">
+                        <span class="option-letter">C)</span>
+                        <span class="option-text">One cow</span>
+                    </button>
+                    <button class="answer-btn" data-answer="D">
+                        <span class="option-letter">D)</span>
+                        <span class="option-text">1kg of gold</span>
+                    </button>
+                </div>
+
+                <div class="answer-explanation" id="explanation-1">
+                    <div class="explanation-content">
+                        <h3><i class="fas fa-check-circle"></i> Correct Answer: B) One house</h3>
+                        <p><strong>Explanation:</strong> During the Dutch Tulip Bubble (1634-1637), tulip prices reached incredible heights! At the peak, a single rare tulip bulb could cost as much as a house in Amsterdam. This was one of history's first recorded economic bubbles, teaching us that when everyone gets too excited about an investment, prices can become dangerously high. The bubble eventually burst, and tulip prices crashed dramatically. This historical event shows us why it's important to be careful and not get caught up in investment crazes! 🏠🌷</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 2 -->
+            <div class="question-card" id="question-2">
+                <div class="question-number">Question 2/10</div>
+                <div class="question-icon">💰</div>
+                <h2>Definition of Investment</h2>
+                <p class="question-text">What is investment?</p>
+                
+                <div class="answer-options">
+                    <button class="answer-btn" data-answer="A">
+                        <span class="option-letter">A)</span>
+                        <span class="option-text">Spending a lot of money</span>
+                    </button>
+                    <button class="answer-btn" data-answer="B">
+                        <span class="option-letter">B)</span>
+                        <span class="option-text">Using your money now to get more money in the future</span>
+                    </button>
+                    <button class="answer-btn" data-answer="C">
+                        <span class="option-letter">C)</span>
+                        <span class="option-text">Only putting money in the bank</span>
+                    </button>
+                    <button class="answer-btn" data-answer="D">
+                        <span class="option-letter">D)</span>
+                        <span class="option-text">Buying lottery tickets</span>
+                    </button>
+                </div>
+
+                <div class="answer-explanation" id="explanation-2">
+                    <div class="explanation-content">
+                        <h3><i class="fas fa-check-circle"></i> Correct Answer: B) Using your money now to get more money in the future</h3>
+                        <p><strong>Explanation:</strong> Investment is like planting a seed! 🌱 You use your money today (plant the seed) hoping it will grow into more money in the future (grow into a tree with fruit). It's different from just spending money because when you invest, you expect to get back more than you put in. Think of it like buying a lemonade stand - you spend money on lemons and sugar now, but you hope to make more money by selling lemonade later! 🍋</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 3 -->
+            <div class="question-card" id="question-3">
+                <div class="question-number">Question 3/10</div>
+                <div class="question-icon">🏦</div>
+                <h2>Safest Investment Method</h2>
+                <p class="question-text">Which investment method is the safest but offers the lowest returns?</p>
+                
+                <div class="answer-options">
+                    <button class="answer-btn" data-answer="A">
+                        <span class="option-letter">A)</span>
+                        <span class="option-text">Stocks</span>
+                    </button>
+                    <button class="answer-btn" data-answer="B">
+                        <span class="option-letter">B)</span>
+                        <span class="option-text">Real estate</span>
+                    </button>
+                    <button class="answer-btn" data-answer="C">
+                        <span class="option-letter">C)</span>
+                        <span class="option-text">Bank savings</span>
+                    </button>
+                    <button class="answer-btn" data-answer="D">
+                        <span class="option-letter">D)</span>
+                        <span class="option-text">Collectibles</span>
+                    </button>
+                </div>
+
+                <div class="answer-explanation" id="explanation-3">
+                    <div class="explanation-content">
+                        <h3><i class="fas fa-check-circle"></i> Correct Answer: C) Bank savings</h3>
+                        <p><strong>Explanation:</strong> Bank savings accounts are like a safe treasure chest! 🏦💎 Your money is protected and guaranteed by the bank, so you won't lose it. However, because it's so safe, banks only give you a small amount of extra money (interest) - usually just a few percent per year. It's like choosing between a guaranteed $1 or a chance to win $10 but also risk losing your money. Safe investments give you peace of mind but smaller rewards!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 4 -->
+            <div class="question-card" id="question-4">
+                <div class="question-number">Question 4/10</div>
+                <div class="question-icon">📈</div>
+                <h2>Stock Investment Knowledge</h2>
+<p class="question-text">Which is NOT related to stock investment?</p>
+                
+                <div class="answer-options">
+                    <button class="answer-btn" data-answer="A">
+                        <span class="option-letter">A)</span>
+                        <span class="option-text">Capital gains when stock price rises</span>
+                    </button>
+                    <button class="answer-btn" data-answer="B">
+                        <span class="option-letter">B)</span>
+                        <span class="option-text">Receiving dividends</span>
+                    </button>
+                    <button class="answer-btn" data-answer="C">
+                        <span class="option-letter">C)</span>
+                        <span class="option-text">Getting bank interest</span>
+                    </button>
+                    <button class="answer-btn" data-answer="D">
+                        <span class="option-letter">D)</span>
+                        <span class="option-text">Exercising voting rights</span>
+                    </button>
+                </div>
+
+                <div class="answer-explanation" id="explanation-4">
+                    <div class="explanation-content">
+                        <h3><i class="fas fa-check-circle"></i> Correct Answer: C) Getting bank interest</h3>
+                        <p><strong>Explanation:</strong> Bank interest comes from savings accounts, not stock investments! 📊 The other three options are all related to stocks: 1) Capital gains - profit when you sell stocks for more than you paid, 2) Dividends - companies sharing profits with stockholders, and 3) Voting rights - having a say in company decisions as a shareholder. Bank interest is earned from deposits in savings accounts, which is completely different from stock investing! 🏦💰</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 5 -->
+            <div class="question-card" id="question-5">
+                <div class="question-number">Question 5/10</div>
+                <div class="question-icon">🏠</div>
+                <h2>Real Estate Investment Characteristics</h2>
+                <p class="question-text">Which characteristic is true about real estate investment?</p>
+                
+                <div class="answer-options">
+                    <button class="answer-btn" data-answer="A">
+                        <span class="option-letter">A)</span>
+                        <span class="option-text">You can start with very little money</span>
+                    </button>
+                    <button class="answer-btn" data-answer="B">
+                        <span class="option-letter">B)</span>
+                        <span class="option-text">It's a tangible asset you can physically own</span>
+                    </button>
+                    <button class="answer-btn" data-answer="C">
+                        <span class="option-letter">C)</span>
+                        <span class="option-text">It has very high volatility</span>
+                    </button>
+                    <button class="answer-btn" data-answer="D">
+                        <span class="option-letter">D)</span>
+                        <span class="option-text">You can buy and sell in one day</span>
+                    </button>
+                </div>
+
+                <div class="answer-explanation" id="explanation-5">
+                    <div class="explanation-content">
+                        <h3><i class="fas fa-check-circle"></i> Correct Answer: B) It's a tangible asset you can physically own</h3>
+                        <p><strong>Explanation:</strong> Real estate means owning actual buildings or land that you can touch and see! 🏠✋ Unlike stocks (which are just papers or digital numbers), you can walk into your property, paint the walls, or even live in it! However, real estate usually requires a lot of money to start (like $50,000+), takes a long time to buy or sell (months, not minutes), and prices are usually more stable than stocks. It's like owning a real toy vs. owning a picture of a toy!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 6 -->
+            <div class="question-card" id="question-6">
+                <div class="question-number">Question 6/10</div>
+                <div class="question-icon">💎</div>
+                <h2>What are Bonds?</h2>
+                <p class="question-text">Which statement correctly describes bonds?</p>
+                
+                <div class="answer-options">
+                    <button class="answer-btn" data-answer="A">
+                        <span class="option-letter">A)</span>
+                        <span class="option-text">A promise between friends</span>
+                    </button>
+                    <button class="answer-btn" data-answer="B">
+                        <span class="option-letter">B)</span>
+                        <span class="option-text">Lending money to governments or companies and receiving interest</span>
+                    </button>
+                    <button class="answer-btn" data-answer="C">
+                        <span class="option-letter">C)</span>
+                        <span class="option-text">Buying ownership in a company</span>
+                    </button>
+                    <button class="answer-btn" data-answer="D">
+                        <span class="option-letter">D)</span>
+                        <span class="option-text">Purchasing gold or silver</span>
+                    </button>
+                </div>
+
+                <div class="answer-explanation" id="explanation-6">
+                    <div class="explanation-content">
+                        <h3><i class="fas fa-check-circle"></i> Correct Answer: B) Lending money to governments or companies and receiving interest</h3>
+                        <p><strong>Explanation:</strong> A bond is like being the bank! 🏦💰 When you buy a bond, you're lending your money to a government or company. They promise to pay you back your money PLUS extra money (interest) after a certain time. It's like lending $100 to your friend and they promise to pay you back $105 next year. Bonds are usually safer than stocks because governments and big companies are good at paying back what they owe. It's different from buying company ownership (that's stocks) or buying gold!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 7 -->
+            <div class="question-card" id="question-7">
+                <div class="question-number">Question 7/10</div>
+                <div class="question-icon">🎯</div>
+                <h2>Advantages of Funds</h2>
+                <p class="question-text">What is the biggest advantage of fund investment?</p>
+                
+                <div class="answer-options">
+                    <button class="answer-btn" data-answer="A">
+                        <span class="option-letter">A)</span>
+                        <span class="option-text">You can definitely make money</span>
+                    </button>
+                    <button class="answer-btn" data-answer="B">
+                        <span class="option-letter">B)</span>
+                        <span class="option-text">Experts invest for you and diversification is easy</span>
+                    </button>
+                    <button class="answer-btn" data-answer="C">
+                        <span class="option-letter">C)</span>
+                        <span class="option-text">You can always convert to cash immediately</span>
+                    </button>
+                    <button class="answer-btn" data-answer="D">
+                        <span class="option-letter">D)</span>
+                        <span class="option-text">There are no fees</span>
+                    </button>
+                </div>
+
+                <div class="answer-explanation" id="explanation-7">
+                    <div class="explanation-content">
+                        <h3><i class="fas fa-check-circle"></i> Correct Answer: B) Experts invest for you and diversification is easy</h3>
+                        <p><strong>Explanation:</strong> Mutual funds are like having a professional chef cook for you instead of cooking yourself! 👨‍🍳🍽️ Professional money managers (experts) decide where to invest the fund's money, and they spread it across many different investments (diversification). Instead of you having to research and buy 50 different stocks, you can buy one fund that owns all 50! It's like buying a mixed box of chocolates instead of choosing each chocolate individually. This makes investing much easier for beginners!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 8 -->
+            <div class="question-card" id="question-8">
+                <div class="question-number">Question 8/10</div>
+                <div class="question-icon">⚖️</div>
+                <h2>Risk and Return Relationship</h2>
+                <p class="question-text">What is the relationship between risk and return in investing?</p>
+                
+                <div class="answer-options">
+                    <button class="answer-btn" data-answer="A">
+                        <span class="option-letter">A)</span>
+                        <span class="option-text">Higher risk generally means higher potential returns</span>
+                    </button>
+                    <button class="answer-btn" data-answer="B">
+                        <span class="option-letter">B)</span>
+                        <span class="option-text">Lower risk means higher returns</span>
+                    </button>
+                    <button class="answer-btn" data-answer="C">
+                        <span class="option-letter">C)</span>
+                        <span class="option-text">Risk and return are unrelated</span>
+                    </button>
+                    <button class="answer-btn" data-answer="D">
+                        <span class="option-letter">D)</span>
+                        <span class="option-text">All investments have the same risk</span>
+                    </button>
+                </div>
+
+                <div class="answer-explanation" id="explanation-8">
+                    <div class="explanation-content">
+                        <h3><i class="fas fa-check-circle"></i> Correct Answer: A) Higher risk generally means higher potential returns</h3>
+                        <p><strong>Explanation:</strong> This is like a seesaw! ⚖️ The higher the risk goes up, the higher the potential reward can go up too. Think of it like a video game - easy levels give small rewards, but hard levels give big rewards (but you might also fail and get nothing). Safe investments like bank accounts give you small, guaranteed returns. Risky investments like new company stocks might make you rich OR you might lose your money. There's no free lunch in investing - if someone promises high returns with no risk, be very suspicious! 🚨</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 9 -->
+            <div class="question-card" id="question-9">
+                <div class="question-number">Question 9/10</div>
+                <div class="question-icon">🥚</div>
+                <h2>What is Diversification?</h2>
+                <p class="question-text">What does "Don't put all your eggs in one basket" mean for diversification?</p>
+                
+                <div class="answer-options">
+                    <button class="answer-btn" data-answer="A">
+                        <span class="option-letter">A)</span>
+                        <span class="option-text">Investing in only one thing</span>
+                    </button>
+                    <button class="answer-btn" data-answer="B">
+                        <span class="option-letter">B)</span>
+                        <span class="option-text">Spreading investments across different types to reduce risk</span>
+                    </button>
+                    <button class="answer-btn" data-answer="C">
+                        <span class="option-letter">C)</span>
+                        <span class="option-text">Not investing at all</span>
+                    </button>
+                    <button class="answer-btn" data-answer="D">
+                        <span class="option-letter">D)</span>
+                        <span class="option-text">Only investing in the safest options</span>
+                    </button>
+                </div>
+
+                <div class="answer-explanation" id="explanation-9">
+                    <div class="explanation-content">
+                        <h3><i class="fas fa-check-circle"></i> Correct Answer: B) Spreading investments across different types to reduce risk</h3>
+                        <p><strong>Explanation:</strong> Imagine carrying 12 eggs! 🥚🧺 If you put all 12 eggs in one basket and drop it, all eggs break! But if you put 4 eggs in three different baskets and drop one basket, you only lose 4 eggs and still have 8 left. In investing, this means buying different types of investments (stocks, bonds, real estate) instead of putting all your money in just one company or one type. If one investment does poorly, the others might do well and protect you from losing everything!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 10 -->
+            <div class="question-card" id="question-10">
+                <div class="question-number">Question 10/10</div>
+                <div class="question-icon">🚨</div>
+                <h2>Investment Precautions</h2>
+                <p class="question-text">What lesson can we learn from the Tulip Bubble?</p>
+                
+                <div class="answer-options">
+                    <button class="answer-btn" data-answer="A">
+                        <span class="option-letter">A)</span>
+                        <span class="option-text">Be extra careful when everyone says "you can make money with this"</span>
+                    </button>
+                    <button class="answer-btn" data-answer="B">
+                        <span class="option-letter">B)</span>
+                        <span class="option-text">More expensive means better investment</span>
+                    </button>
+                    <button class="answer-btn" data-answer="C">
+                        <span class="option-letter">C)</span>
+                        <span class="option-text">Invest quickly in trending items</span>
+                    </button>
+                    <button class="answer-btn" data-answer="D">
+                        <span class="option-letter">D)</span>
+                        <span class="option-text">Be confident that prices will keep rising</span>
+                    </button>
+                </div>
+
+                <div class="answer-explanation" id="explanation-10">
+                    <div class="explanation-content">
+                        <h3><i class="fas fa-check-circle"></i> Correct Answer: A) Be extra careful when everyone says "you can make money with this"</h3>
+                        <p><strong>Explanation:</strong> The Tulip Bubble teaches us about "herd mentality" - when everyone follows the crowd! 🐑🌷 When EVERYONE is excited about the same investment and says "you'll definitely get rich," that's often the most dangerous time to invest. It's like when everyone rushes to buy the same popular toy, and the price gets crazy high, but then suddenly nobody wants it anymore and the price crashes. Smart investors ask "Why is this so popular?" and "Is the price fair?" instead of just following the crowd. Be a wise owl, not a sheep! 🦉</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Quiz Results -->
+        <div class="quiz-results hidden" id="quiz-results">
+            <div class="results-content">
+                <h2><i class="fas fa-trophy"></i> Quiz Complete!</h2>
+                <div class="final-score">
+                    <span>Your Final Score:</span>
+                    <span class="score-number" id="final-score">0</span>
+                    <span>/10</span>
+                </div>
+                <div class="score-message" id="score-message"></div>
+                <button class="restart-btn" onclick="restartQuiz()">
+                    <i class="fas fa-redo"></i> Take Quiz Again
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="quiz-navigation">
+            <button class="nav-btn" id="next-btn" onclick="nextQuestion()" disabled>
+                Next Question <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Quiz Application JavaScript
+        class InvestmentQuiz {
+            constructor() {
+                this.currentQuestion = 1;
+                this.totalQuestions = 10;
+                this.score = 0;
+                this.answered = false;
+                
+                // Define correct answers for each question
+                this.correctAnswers = {
+                    1: 'B', // Tulip = One house
+                    2: 'B', // Investment definition
+                    3: 'C', // Bank savings safest
+                    4: 'C', // Bank interest NOT from stocks
+                    5: 'B', // Real estate tangible
+                    6: 'B', // Bonds = lending money
+                    7: 'B', // Funds = experts + diversification
+                    8: 'A', // Higher risk = higher potential returns
+                    9: 'B', // Diversification = spreading investments
+                    10: 'A' // Tulip bubble lesson = be careful of hype
+                };
+                
+                this.init();
+            }
+            
+            init() {
+                this.updateProgress();
+                this.updateScore();
+                this.bindEvents();
+                this.showQuestion(1);
+            }
+            
+            bindEvents() {
+                // Add click events to all answer buttons
+                document.addEventListener('click', (e) => {
+                    if (e.target.closest('.answer-btn') && !this.answered) {
+                        this.handleAnswerClick(e.target.closest('.answer-btn'));
+                    }
+                });
+            }
+            
+            showQuestion(questionNumber) {
+                // Hide all questions
+                const allQuestions = document.querySelectorAll('.question-card');
+                allQuestions.forEach(q => q.classList.remove('active'));
+                
+                // Show current question
+                const currentQ = document.getElementById(`question-${questionNumber}`);
+                if (currentQ) {
+                    currentQ.classList.add('active');
+                    
+                    // Reset question state
+                    this.answered = false;
+                    this.resetAnswerButtons(currentQ);
+                    this.hideExplanation(questionNumber);
+                    
+                    // Update navigation
+                    this.updateNavigation();
+                }
+            }
+            
+            resetAnswerButtons(questionCard) {
+                const buttons = questionCard.querySelectorAll('.answer-btn');
+                buttons.forEach(btn => {
+                    btn.classList.remove('correct', 'incorrect', 'disabled');
+                });
+            }
+            
+            hideExplanation(questionNumber) {
+                const explanation = document.getElementById(`explanation-${questionNumber}`);
+                if (explanation) {
+                    explanation.classList.remove('show');
+                }
+            }
+            
+            handleAnswerClick(button) {
+                if (this.answered) return;
+                
+                const selectedAnswer = button.getAttribute('data-answer');
+                const correctAnswer = this.correctAnswers[this.currentQuestion];
+                const isCorrect = selectedAnswer === correctAnswer;
+                
+                // Mark this question as answered
+                this.answered = true;
+                
+                // Update score if correct
+                if (isCorrect) {
+                    this.score++;
+                    button.classList.add('correct');
+                    this.playSuccessSound();
+                } else {
+                    button.classList.add('incorrect');
+                    // Highlight the correct answer
+                    this.highlightCorrectAnswer();
+                }
+                
+                // Disable all buttons
+                this.disableAllAnswers();
+                
+                // Show explanation with animation delay
+                setTimeout(() => {
+                    this.showExplanation();
+                    this.updateScore();
+                    this.updateNavigation();
+                }, 500);
+                
+                // User must click Next button to continue
+                // Removed auto-advance to let users read at their own pace
+            }
+            
+            highlightCorrectAnswer() {
+                const correctAnswer = this.correctAnswers[this.currentQuestion];
+                const currentQuestionCard = document.getElementById(`question-${this.currentQuestion}`);
+                const correctButton = currentQuestionCard.querySelector(`[data-answer="${correctAnswer}"]`);
+                
+                if (correctButton) {
+                    correctButton.classList.add('correct');
+                }
+            }
+            
+            disableAllAnswers() {
+                const currentQuestionCard = document.getElementById(`question-${this.currentQuestion}`);
+                const buttons = currentQuestionCard.querySelectorAll('.answer-btn');
+                buttons.forEach(btn => btn.classList.add('disabled'));
+            }
+            
+            showExplanation() {
+                const explanation = document.getElementById(`explanation-${this.currentQuestion}`);
+                if (explanation) {
+                    explanation.classList.add('show');
+                }
+            }
+            
+            playSuccessSound() {
+                // Create a simple success sound effect
+                try {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(1200, audioContext.currentTime + 0.1);
+                    
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                    
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                } catch (e) {
+                    // Fallback - no sound if audio context fails
+                    console.log('Audio not supported');
+                }
+            }
+            
+            nextQuestion() {
+                if (this.currentQuestion < this.totalQuestions) {
+                    this.currentQuestion++;
+                    this.updateProgress();
+                    
+                    // Add a smooth transition
+                    setTimeout(() => {
+                        this.showQuestion(this.currentQuestion);
+                    }, 300);
+                }
+            }
+            
+            updateProgress() {
+                const progressPercentage = (this.currentQuestion - 1) / this.totalQuestions * 100;
+                const progressBar = document.getElementById('progress');
+                if (progressBar) {
+                    progressBar.style.width = `${progressPercentage}%`;
+                }
+            }
+            
+            updateScore() {
+                const scoreElement = document.getElementById('current-score');
+                if (scoreElement) {
+                    scoreElement.textContent = this.score;
+                }
+            }
+            
+            updateNavigation() {
+                const nextBtn = document.getElementById('next-btn');
+                if (nextBtn) {
+                    if (this.answered) {
+                        nextBtn.disabled = false;
+                        nextBtn.textContent = this.currentQuestion === this.totalQuestions ? 
+                            'View Results' : 'Next Question';
+                        nextBtn.innerHTML = this.currentQuestion === this.totalQuestions ? 
+                            'View Results <i class="fas fa-trophy"></i>' : 
+                            'Next Question <i class="fas fa-arrow-right"></i>';
+                    } else {
+                        nextBtn.disabled = true;
+                        nextBtn.innerHTML = 'Select an Answer <i class="fas fa-arrow-right"></i>';
+                    }
+                }
+            }
+            
+            showResults() {
+                // Hide all question cards
+                const allQuestions = document.querySelectorAll('.question-card');
+                allQuestions.forEach(q => q.classList.remove('active'));
+                
+                // Hide navigation
+                const navigation = document.querySelector('.quiz-navigation');
+                if (navigation) {
+                    navigation.style.display = 'none';
+                }
+                
+                // Show results
+                const resultsSection = document.getElementById('quiz-results');
+                if (resultsSection) {
+                    resultsSection.classList.remove('hidden');
+                    
+                    // Update final score
+                    const finalScoreElement = document.getElementById('final-score');
+                    if (finalScoreElement) {
+                        finalScoreElement.textContent = this.score;
+                    }
+                    
+                    // Update score message
+                    this.updateScoreMessage();
+                    
+                    // Update progress to 100%
+                    const progressBar = document.getElementById('progress');
+                    if (progressBar) {
+                        progressBar.style.width = '100%';
+                    }
+                }
+                
+                // Celebration effect for high scores
+                if (this.score >= 8) {
+                    this.createConfetti();
+                }
+            }
+            
+            updateScoreMessage() {
+                const messageElement = document.getElementById('score-message');
+                if (!messageElement) return;
+                
+                let message = '';
+                let emoji = '';
+                
+                if (this.score === 10) {
+                    message = "Perfect score! You're an investment genius! 🎉";
+                    emoji = "🏆";
+                } else if (this.score >= 8) {
+                    message = "Excellent work! You have a great understanding of investing! 🌟";
+                    emoji = "⭐";
+                } else if (this.score >= 6) {
+                    message = "Good job! You're learning well about investments! 👍";
+                    emoji = "👍";
+                } else if (this.score >= 4) {
+                    message = "Not bad! Keep studying and you'll improve! 📚";
+                    emoji = "📚";
+                } else {
+                    message = "Keep learning! Investing takes practice to understand! 💪";
+                    emoji = "💪";
+                }
+                
+                messageElement.innerHTML = `<span style="font-size: 2rem; margin-right: 10px;">${emoji}</span>${message}`;
+            }
+            
+            createConfetti() {
+                // Simple confetti effect for high scores
+                const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+                
+                for (let i = 0; i < 50; i++) {
+                    setTimeout(() => {
+                        const confetti = document.createElement('div');
+                        confetti.style.position = 'fixed';
+                        confetti.style.left = Math.random() * 100 + '%';
+                        confetti.style.top = '-10px';
+                        confetti.style.width = '10px';
+                        confetti.style.height = '10px';
+                        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                        confetti.style.borderRadius = '50%';
+                        confetti.style.pointerEvents = 'none';
+                        confetti.style.zIndex = '1000';
+                        confetti.style.animation = 'fall 3s linear forwards';
+                        
+                        document.body.appendChild(confetti);
+                        
+                        setTimeout(() => {
+                            confetti.remove();
+                        }, 3000);
+                    }, i * 100);
+                }
+            }
+        }
+
+        // Global functions for HTML onclick handlers
+        function nextQuestion() {
+            if (window.quiz && window.quiz.answered) {
+                if (window.quiz.currentQuestion < window.quiz.totalQuestions) {
+                    window.quiz.nextQuestion();
+                } else {
+                    window.quiz.showResults();
+                }
+            }
+        }
+
+        function restartQuiz() {
+            // Reset and reinitialize the quiz
+            window.quiz = new InvestmentQuiz();
+            
+            // Show navigation again
+            const navigation = document.querySelector('.quiz-navigation');
+            if (navigation) {
+                navigation.style.display = 'block';
+            }
+            
+            // Hide results
+            const resultsSection = document.getElementById('quiz-results');
+            if (resultsSection) {
+                resultsSection.classList.add('hidden');
+            }
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Initialize quiz when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            window.quiz = new InvestmentQuiz();
+            
+            // Add keyboard navigation
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    const nextBtn = document.getElementById('next-btn');
+                    if (nextBtn && !nextBtn.disabled) {
+                        nextQuestion();
+                    }
+                }
+                
+                // Allow number keys to select answers
+                if (e.key >= '1' && e.key <= '4' && !window.quiz.answered) {
+                    const answers = ['A', 'B', 'C', 'D'];
+                    const selectedLetter = answers[parseInt(e.key) - 1];
+                    const currentQuestionCard = document.getElementById(`question-${window.quiz.currentQuestion}`);
+                    const button = currentQuestionCard.querySelector(`[data-answer="${selectedLetter}"]`);
+                    
+                    if (button) {
+                        window.quiz.handleAnswerClick(button);
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
